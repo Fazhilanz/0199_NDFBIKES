@@ -5,13 +5,13 @@ plugins {
 }
 
 android {
-    namespace = "com.NDFBIKES.app"
+    namespace = "com.ndfbikes.app"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.NDFBIKES.app"
+        applicationId = "com.ndfbikes.app"
         minSdk = 26
         targetSdk = 37
         versionCode = 1
@@ -53,4 +53,13 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+
+    // Supabase
+    implementation(platform(libs.supabase.bom))
+    implementation(libs.supabase.auth)
+    implementation(libs.supabase.postgrest)
+    implementation(libs.supabase.storage)
+
+// Ktor HTTP Client
+    implementation(libs.ktor.client.android)
 }
