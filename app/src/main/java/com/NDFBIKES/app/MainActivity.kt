@@ -1,4 +1,4 @@
-package com.NDFBIKES.app
+package com.ndfbikes.app
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -12,10 +12,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.NDFBIKES.app.ui.theme.NDFBIKESTheme
+import com.ndfbikes.app.data.remote.SupabaseConfig
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val supabase = SupabaseConfig.client
         enableEdgeToEdge()
         setContent {
             NDFBIKESTheme {
