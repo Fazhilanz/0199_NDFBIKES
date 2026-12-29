@@ -17,6 +17,7 @@ import androidx.compose.material3.Button
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ndfbikes.app.ui.viewmodel.AuthViewModel
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 
 @Composable
 fun LoginScreen(
@@ -85,6 +86,14 @@ fun LoginScreen(
             } else {
                 Text("Login")
             }
+        }
+        uiState.errorMessage?.let { message ->
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Text(
+                text = message,
+                color = MaterialTheme.colorScheme.error
+            )
         }
 
     }
