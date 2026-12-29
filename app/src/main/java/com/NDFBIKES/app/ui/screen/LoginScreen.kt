@@ -35,7 +35,7 @@ fun LoginScreen(
     if (uiState.isLoggedIn) {
         when (uiState.userRole?.lowercase()) {
             "admin" -> {
-                Text("Dashboard Admin")
+                AdminScreen()
             }
 
             "kasir" -> {
