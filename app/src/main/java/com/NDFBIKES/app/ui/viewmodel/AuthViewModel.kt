@@ -33,6 +33,7 @@ class AuthViewModel : ViewModel() {
                     uiState.copy(
                         isLoading = false,
                         isLoggedIn = true,
+                        userRole = it.user.role,
                         errorMessage = null
                     )
                 },
