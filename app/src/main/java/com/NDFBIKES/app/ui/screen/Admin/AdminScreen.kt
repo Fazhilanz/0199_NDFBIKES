@@ -15,6 +15,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 @Composable
 fun AdminScreen() {
@@ -55,11 +58,28 @@ fun AdminScreen() {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+                .padding(innerPadding)
+                .padding(24.dp),
+            horizontalAlignment = Alignment.Start,
+            verticalArrangement = Arrangement.Top
         ) {
-            Text("Menu $selectedMenu")
+            Text(
+                text = "NDFBIKES",
+                fontSize = 28.sp
+            )
+
+            Text(
+                text = "Selamat Datang, Admin!",
+                fontSize = 22.sp
+            )
+
+            Text(
+                text = "Kelola toko sepeda Anda dengan mudah."
+            )
+
+            Text(
+                text = "Dashboard Admin"
+            )
         }
     }
 }
