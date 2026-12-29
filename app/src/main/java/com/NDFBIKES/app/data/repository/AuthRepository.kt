@@ -19,7 +19,7 @@ class AuthRepository {
     suspend fun login(
         username: String,
         password: String
-    ): Result<Unit> {
+    ): Result<LoginResponse> {
         return runCatching {
 
             val response = supabase.functions.invoke(
@@ -47,6 +47,7 @@ class AuthRepository {
                     user = null
                 )
             )
+            loginResponse
         }
     }
 
