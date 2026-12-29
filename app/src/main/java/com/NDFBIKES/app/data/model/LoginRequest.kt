@@ -1,4 +1,9 @@
-package com.NDFBIKES.app.data.model
+package com.ndfbikes.app.data.model
 
-class LoginRequest {
-}
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class LoginRequest(
+    val username: String,
+    val password: String
+)
