@@ -5,6 +5,7 @@ import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.storage.Storage
+import io.github.jan.supabase.functions.Functions
 
 object SupabaseConfig {
 
@@ -15,5 +16,6 @@ object SupabaseConfig {
         install(Auth)
         install(Postgrest)
         install(Storage)
+        install(Functions)
     }
 }
