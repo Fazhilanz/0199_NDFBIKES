@@ -18,6 +18,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 
 @Composable
 fun AdminScreen() {
@@ -59,9 +66,8 @@ fun AdminScreen() {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
                 .padding(24.dp),
-            horizontalAlignment = Alignment.Start,
-            verticalArrangement = Arrangement.Top
         ) {
             Text(
                 text = "NDFBIKES",
@@ -79,6 +85,57 @@ fun AdminScreen() {
 
             Text(
                 text = "Dashboard Admin"
+            )
+            SummaryCard(
+                title = "Total Produk",
+                value = "0"
+            )
+
+            SummaryCard(
+                title = "Total Kategori",
+                value = "0"
+            )
+
+            SummaryCard(
+                title = "Total Transaksi",
+                value = "0"
+            )
+
+            SummaryCard(
+                title = "Total Pengguna",
+                value = "0"
+            )
+        }
+    }
+}
+
+@Composable
+fun SummaryCard(
+    title: String,
+    value: String
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(110.dp),
+        shape = RoundedCornerShape(12.dp),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 4.dp
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = title
+            )
+
+            Text(
+                text = value,
+                fontSize = 24.sp
             )
         }
     }
