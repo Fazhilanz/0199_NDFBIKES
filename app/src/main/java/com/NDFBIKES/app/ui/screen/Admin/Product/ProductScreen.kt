@@ -1,33 +1,86 @@
+
 package com.ndfbikes.app.ui.screen.Admin.Product
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.ndfbikes.app.ui.viewmodel.ProductViewModel
 
 @Composable
-fun ProductScreen() {
+fun ProductScreen(
+    productViewModel: ProductViewModel = viewModel()
+) {
+    val uiState by productViewModel.uiState.collectAsState()
+
+    LaunchedEffect(Unit) {
+        productViewModel.loadProducts()
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(16.dp)
     ) {
         Text(
             text = "Manajemen Produk",
-            fontSize = 24.sp
+            style = MaterialTheme.typography.headlineSmall
         )
 
-        Text(
-            text = "Kelola data produk NDFBIKES di sini."
-        )
+        Spacer(modifier = Modifier.height(16.dp))
 
         Button(
             onClick = { }
         ) {
             Text("Tambah Produk")
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        when {
+            uiState.isLoading -> {
+                CircularProgressIndicator()
+            }
+
+            uiState.errorMessage != null -> {
+                Text(
+                    text = uiState.errorMessage ?: "Terjadi kesalahan",
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+
+            uiState.products.isEmpty() -> {
+                Text("Belum ada produk.")
+            }
+
+            else -> {
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(uiState.products) { product ->
+                        Card(
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(16.dp)
+                            ) {
+                                Text(
+                                    text = product.nama,
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+
+                                Text("SKU: ${product.sku}")
+                                Text("Harga: Rp ${product.harga_jual}")
+                                Text("Stok: ${product.stok}")
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
