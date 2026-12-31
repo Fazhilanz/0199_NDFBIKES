@@ -1,0 +1,42 @@
+
+package com.ndfbikes.app.ui.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.ndfbikes.app.data.repository.ProductRepository
+import com.ndfbikes.app.ui.state.ProductUiState
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+class ProductViewModel : ViewModel() {
+
+    private val repository = ProductRepository()
+
+    private val _uiState = MutableStateFlow(ProductUiState())
+    val uiState: StateFlow<ProductUiState> = _uiState.asStateFlow()
+
+    fun loadProducts() {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(
+                isLoading = true,
+                errorMessage = null
+            )
+
+            val result = repository.getProducts()
+
+            result.onSuccess { products ->
+                _uiState.value = ProductUiState(
+                    products = products,
+                    isLoading = false
+                )
+            }.onFailure { error ->
+                _uiState.value = ProductUiState(
+                    isLoading = false,
+                    errorMessage = error.message ?: "Gagal mengambil data produk"
+                )
+            }
+        }
+    }
+}
