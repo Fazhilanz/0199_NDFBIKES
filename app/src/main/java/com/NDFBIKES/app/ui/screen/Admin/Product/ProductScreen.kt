@@ -1,4 +1,3 @@
-
 package com.ndfbikes.app.ui.screen.Admin.Product
 
 import androidx.compose.foundation.layout.*
@@ -24,7 +23,9 @@ fun ProductScreen(
 
     if (showAddForm) {
         AddProductScreen(
-            onBack = { showAddForm = false }
+            onBack = {
+                showAddForm = false
+            }
         )
     } else {
         Column(
@@ -33,14 +34,17 @@ fun ProductScreen(
                 .padding(16.dp)
         ) {
             Text(
-                "Manajemen Produk",
+                text = "Manajemen Produk",
                 style = MaterialTheme.typography.headlineSmall
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
             Button(
-                onClick = { showAddForm = true }
+                onClick = {
+                    showAddForm = true
+                },
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Tambah Produk")
             }
@@ -54,8 +58,7 @@ fun ProductScreen(
 
                 uiState.errorMessage != null -> {
                     Text(
-                        text = uiState.errorMessage
-                            ?: "Terjadi kesalahan",
+                        text = uiState.errorMessage ?: "Terjadi kesalahan",
                         color = MaterialTheme.colorScheme.error
                     )
                 }
