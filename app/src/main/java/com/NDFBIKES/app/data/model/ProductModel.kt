@@ -11,7 +11,7 @@ data class ProductModel(
     val harga_beli: Long,
     val harga_jual: Long,
     val stok: Int,
-    val stok_minimun: Int,
+    val stok_minimum: Int,
     val sku: String,
     val foto_url: String? = null
 
