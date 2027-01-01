@@ -5,7 +5,7 @@ import com.ndfbikes.app.data.model.ProductModel
 import com.ndfbikes.app.data.remote.SupabaseConfig
 import io.github.jan.supabase.postgrest.from
 
-class ProductRepository {
+ class ProductRepository {
 
     private val supabase = SupabaseConfig.client
 
@@ -25,4 +25,18 @@ class ProductRepository {
                 .insert(product)
         }
     }
+     suspend fun updateProduct(
+         id: String,
+         product: ProductInsertModel
+     ): Result<Unit> {
+         return runCatching {
+             supabase.from("products")
+                 .update(product) {
+                     filter {
+                         eq("id", id)
+                     }
+                 }
+         }
+     }
 }
+
