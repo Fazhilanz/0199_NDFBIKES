@@ -6,3 +6,5 @@ data class AuthUiState(
     val userRole: String? = null,
     val errorMessage: String? = null
 )
+
+
