@@ -10,11 +10,19 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ndfbikes.app.data.model.ProductInsertModel
 import com.ndfbikes.app.ui.viewmodel.ProductViewModel
+import com.ndfbikes.app.ui.viewmodel.CategoryViewModel
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
+
 fun AddProductScreen(
     onBack: () -> Unit,
-    productViewModel: ProductViewModel
+    productViewModel: ProductViewModel,
+    categoryViewModel: CategoryViewModel = viewModel()
 ) {
     var nama by remember { mutableStateOf("") }
     var sku by remember { mutableStateOf("") }
@@ -23,7 +31,15 @@ fun AddProductScreen(
     var stok by remember { mutableStateOf("") }
     var stokMinimum by remember { mutableStateOf("") }
 
+    var selectedCategoryId by remember { mutableStateOf<String?>(null) }
+    var expanded by remember { mutableStateOf(false) }
+
     val uiState by productViewModel.uiState.collectAsState()
+    val categoryState by categoryViewModel.uiState.collectAsState()
+
+    LaunchedEffect(Unit) {
+        categoryViewModel.loadCategories()
+    }
 
     Column(
         modifier = Modifier
@@ -51,17 +67,68 @@ fun AddProductScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
+        // Dropdown kategori
+        ExposedDropdownMenuBox(
+            expanded = expanded,
+            onExpandedChange = { expanded = !expanded }
+        ) {
+            val selectedCategory = categoryState.categories
+                .find { it.id == selectedCategoryId }
+
+            OutlinedTextField(
+                value = selectedCategory?.nama ?: "",
+                onValueChange = {},
+                readOnly = true,
+                label = { Text("Kategori") },
+                placeholder = { Text("Pilih kategori") },
+                trailingIcon = {
+                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
+                },
+                modifier = Modifier
+                    .menuAnchor()
+                    .fillMaxWidth()
+            )
+
+            ExposedDropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false }
+            ) {
+                categoryState.categories.forEach { category ->
+                    DropdownMenuItem(
+                        text = { Text(category.nama) },
+                        onClick = {
+                            selectedCategoryId = category.id
+                            expanded = false
+                        }
+                    )
+                }
+            }
+        }
+
+        if (categoryState.isLoading) {
+            CircularProgressIndicator()
+        }
+
+        if (categoryState.errorMessage != null) {
+            Text(
+                text = categoryState.errorMessage ?: "",
+                color = MaterialTheme.colorScheme.error
+            )
+        }
+
         OutlinedTextField(
             value = hargaBeli,
-            onValueChange = { hargaBeli = it },
+            onValueChange = { hargaBeli = it.filter { char -> char.isDigit() } },
             label = { Text("Harga Beli") },
+            visualTransformation = ThousandSeparatorTransformation(),
             modifier = Modifier.fillMaxWidth()
         )
 
         OutlinedTextField(
             value = hargaJual,
-            onValueChange = { hargaJual = it },
+            onValueChange = { hargaJual = it.filter { char -> char.isDigit() } },
             label = { Text("Harga Jual") },
+            visualTransformation = ThousandSeparatorTransformation(),
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -97,16 +164,19 @@ fun AddProductScreen(
             onClick = {
                 val product = ProductInsertModel(
                     nama = nama.trim(),
+                    category_id = selectedCategoryId,
                     sku = sku.trim(),
-                    harga_beli = hargaBeli.toLongOrNull() ?: 0L,
-                    harga_jual = hargaJual.toLongOrNull() ?: 0L,
+                    harga_beli = hargaBeli.filter { it.isDigit() }.toLongOrNull() ?: 0L,
+                    harga_jual = hargaJual.filter { it.isDigit() }.toLongOrNull() ?: 0L,
                     stok = stok.toIntOrNull() ?: 0,
                     stok_minimum = stokMinimum.toIntOrNull() ?: 0
                 )
 
                 productViewModel.addProduct(product)
             },
-            enabled = !uiState.isSaving,
+            enabled = !uiState.isSaving &&
+                    selectedCategoryId != null &&
+                    categoryState.categories.isNotEmpty(),
             modifier = Modifier.fillMaxWidth()
         ) {
             if (uiState.isSaving) {
@@ -125,5 +195,45 @@ fun AddProductScreen(
         ) {
             Text("Kembali")
         }
+    }
+}
+
+class ThousandSeparatorTransformation : VisualTransformation {
+
+    override fun filter(text: AnnotatedString): TransformedText {
+        val original = text.text.filter { it.isDigit() }
+
+        val formatted = original
+            .reversed()
+            .chunked(3)
+            .joinToString(".")
+            .reversed()
+
+        val firstGroupSize = original.length % 3
+            .let { if (it == 0) 3 else it }
+
+        val separatorPositions = if (original.length <= 3) {
+            emptyList()
+        } else {
+            (firstGroupSize until original.length step 3).toList()
+        }
+
+        val offsetMapping = object : OffsetMapping {
+
+            override fun originalToTransformed(offset: Int): Int {
+                val separators = separatorPositions.count { it <= offset }
+                return offset + separators
+            }
+
+            override fun transformedToOriginal(offset: Int): Int {
+                val safeOffset = offset.coerceIn(0, formatted.length)
+                return formatted.take(safeOffset).count { it.isDigit() }
+            }
+        }
+
+        return TransformedText(
+            AnnotatedString(formatted),
+            offsetMapping
+        )
     }
 }
