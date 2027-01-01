@@ -1,5 +1,6 @@
 package com.ndfbikes.app.data.repository
 
+import com.ndfbikes.app.data.model.ProductInsertModel
 import com.ndfbikes.app.data.model.ProductModel
 import com.ndfbikes.app.data.remote.SupabaseConfig
 import io.github.jan.supabase.postgrest.from
@@ -14,6 +15,14 @@ class ProductRepository {
                 .from("products")
                 .select()
                 .decodeList<ProductModel>()
+        }
+    }
+
+    //tambah produk baru
+    suspend fun addProduct(product: ProductInsertModel): Result<Unit>{
+        return runCatching {
+            supabase.from("products")
+                .insert(product)
         }
     }
 }

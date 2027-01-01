@@ -25,7 +25,8 @@ fun ProductScreen(
         AddProductScreen(
             onBack = {
                 showAddForm = false
-            }
+            },
+            productViewModel = productViewModel
         )
     } else {
         Column(
