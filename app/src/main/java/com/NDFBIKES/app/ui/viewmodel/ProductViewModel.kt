@@ -68,4 +68,35 @@ class ProductViewModel : ViewModel() {
             }
         }
     }
+
+    // Mengubah produk
+    fun updateProduct(
+        id: String,
+        product: ProductInsertModel
+    ) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(
+                isSaving = true,
+                errorMessage = null,
+                successMessage = null
+            )
+
+            val result = repository.updateProduct(id, product)
+
+            result.onSuccess {
+                val refreshResult = repository.getProducts()
+
+                _uiState.value = _uiState.value.copy(
+                    products = refreshResult.getOrDefault(_uiState.value.products),
+                    isSaving = false,
+                    successMessage = "Produk berhasil diperbarui!"
+                )
+            }.onFailure { error ->
+                _uiState.value = _uiState.value.copy(
+                    isSaving = false,
+                    errorMessage = error.message ?: "Gagal memperbarui produk"
+                )
+            }
+        }
+    }
 }
