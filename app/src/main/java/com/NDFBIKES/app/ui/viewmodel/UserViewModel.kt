@@ -1,4 +1,41 @@
-package com.NDFBIKES.app.ui.viewmodel
+package com.ndfbikes.app.ui.viewmodel
 
-class UserViewModel {
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.ndfbikes.app.data.repository.UserRepository
+import com.ndfbikes.app.ui.state.UserUiState
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+class UserViewModel : ViewModel() {
+
+    private val repository = UserRepository()
+
+    private val _uiState = MutableStateFlow(UserUiState())
+    val uiState: StateFlow<UserUiState> = _uiState.asStateFlow()
+
+    fun loadUsers() {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(
+                isLoading = true,
+                errorMessage = null
+            )
+
+            repository.getUsers()
+                .onSuccess { users ->
+                    _uiState.value = _uiState.value.copy(
+                        users = users,
+                        isLoading = false
+                    )
+                }
+                .onFailure { error ->
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        errorMessage = error.message ?: "Gagal mengambil data pengguna."
+                    )
+                }
+        }
+    }
 }
