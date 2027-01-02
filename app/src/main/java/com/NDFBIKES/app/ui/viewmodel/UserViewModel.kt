@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import com.ndfbikes.app.data.model.UserUpdateRequest
+import com.ndfbikes.app.data.model.UserResetPasswordRequest
 
 class UserViewModel : ViewModel() {
 
@@ -65,6 +66,31 @@ class UserViewModel : ViewModel() {
                     _uiState.value = _uiState.value.copy(
                         isSaving = false,
                         errorMessage = error.message ?: "Gagal memperbarui pengguna."
+                    )
+                }
+        }
+    }
+
+    fun resetPassword(request: UserResetPasswordRequest) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(
+                isSaving = true,
+                errorMessage = null,
+                successMessage = null
+            )
+
+            repository.resetPassword(request)
+                .onSuccess {
+                    _uiState.value = _uiState.value.copy(
+                        isSaving = false,
+                        successMessage = "Password kasir berhasil direset."
+                    )
+                }
+                .onFailure { error ->
+                    _uiState.value = _uiState.value.copy(
+                        isSaving = false,
+                        errorMessage = error.message
+                            ?: "Gagal mereset password kasir."
                     )
                 }
         }
