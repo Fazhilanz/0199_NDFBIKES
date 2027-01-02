@@ -40,10 +40,7 @@ fun AdminScreen() {
     val productState by productViewModel.uiState.collectAsState()
     val categoryState by categoryViewModel.uiState.collectAsState()
 
-    LaunchedEffect(Unit) {
-        productViewModel.loadProducts()
-        categoryViewModel.loadCategories()
-    }
+
 
     val menuItems = listOf(
         "Kasir",
@@ -57,6 +54,13 @@ fun AdminScreen() {
 
     var selectedMenu by remember {
         mutableStateOf("Kasir")
+    }
+
+    LaunchedEffect(selectedMenu) {
+        if (selectedMenu != "Produk") {
+            productViewModel.loadProducts()
+            categoryViewModel.loadCategories()
+        }
     }
 
     Scaffold(
