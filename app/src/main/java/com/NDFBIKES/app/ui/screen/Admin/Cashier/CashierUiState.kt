@@ -8,6 +8,8 @@ data class CashierUiState(
     val cartItems: List<CartItemModel> = emptyList(),
     val searchQuery: String = "",
     val paymentMethod: String = "tunai",
+    val cashReceived: String = "",
+    val showConfirmation: Boolean = false,
     val isLoading: Boolean = false,
     val isProcessing: Boolean = false,
     val errorMessage: String? = null,
@@ -15,4 +17,7 @@ data class CashierUiState(
 ) {
     val total: Long
         get() = cartItems.sumOf { it.subtotal }
+
+    val change: Long
+        get() = (cashReceived.toLongOrNull() ?: 0L) - total
 }
