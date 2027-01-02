@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ndfbikes.app.data.model.UserUpdateRequest
 import com.ndfbikes.app.ui.viewmodel.UserViewModel
+import com.ndfbikes.app.data.model.UserResetPasswordRequest
 
 @Composable
 fun UserScreen(
@@ -37,6 +38,9 @@ fun UserScreen(
     var editNama by remember { mutableStateOf("") }
     var editUsername by remember { mutableStateOf("") }
     var editRole by remember { mutableStateOf("kasir") }
+    var selectedUserForReset by remember { mutableStateOf<String?>(null) }
+    var newPassword by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
         userViewModel.loadUsers()
@@ -88,16 +92,107 @@ fun UserScreen(
                             Text("Role: ${user.role}")
 
                             if (user.role == "kasir") {
-                                OutlinedButton(
-                                    onClick = {
-                                        selectedUserId = user.id
-                                        editNama = user.nama
-                                        editUsername = user.username
-                                        editRole = user.role
+                                Row {
+                                    OutlinedButton(
+                                        onClick = {
+                                            selectedUserId = user.id
+                                            editNama = user.nama
+                                            editUsername = user.username
+                                            editRole = user.role
+                                        }
+                                    ) {
+                                        Text("Edit")
                                     }
-                                ) {
-                                    Text("Edit")
+
+                                    Spacer(modifier = Modifier.width(8.dp))
+
+                                    OutlinedButton(
+                                        onClick = {
+                                            selectedUserForReset = user.id
+                                            newPassword = ""
+                                            confirmPassword = ""
+                                        }
+                                    ) {
+                                        Text("Reset Password")
+                                    }
                                 }
+                            }
+
+                            if (selectedUserForReset != null) {
+                                AlertDialog(
+                                    onDismissRequest = {
+                                        if (!uiState.isSaving) {
+                                            selectedUserForReset = null
+                                        }
+                                    },
+                                    title = {
+                                        Text("Reset Password Kasir")
+                                    },
+                                    text = {
+                                        Column(
+                                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                                        ) {
+                                            OutlinedTextField(
+                                                value = newPassword,
+                                                onValueChange = { newPassword = it },
+                                                label = { Text("Password Baru") },
+                                                singleLine = true,
+                                                modifier = Modifier.fillMaxWidth()
+                                            )
+
+                                            OutlinedTextField(
+                                                value = confirmPassword,
+                                                onValueChange = { confirmPassword = it },
+                                                label = { Text("Konfirmasi Password") },
+                                                singleLine = true,
+                                                modifier = Modifier.fillMaxWidth()
+                                            )
+
+                                            if (newPassword.isNotEmpty() && newPassword.length < 8) {
+                                                Text("Password minimal 8 karakter.")
+                                            }
+
+                                            if (confirmPassword.isNotEmpty() &&
+                                                newPassword != confirmPassword
+                                            ) {
+                                                Text("Konfirmasi password tidak cocok.")
+                                            }
+                                        }
+                                    },
+                                    confirmButton = {
+                                        Button(
+                                            enabled = !uiState.isSaving &&
+                                                    newPassword.length >= 8 &&
+                                                    newPassword == confirmPassword,
+                                            onClick = {
+                                                userViewModel.resetPassword(
+                                                    UserResetPasswordRequest(
+                                                        action = "reset_password",
+                                                        id = selectedUserForReset!!,
+                                                        password = newPassword
+                                                    )
+                                                )
+                                                selectedUserForReset = null
+                                            }
+                                        ) {
+                                            if (uiState.isSaving) {
+                                                CircularProgressIndicator()
+                                            } else {
+                                                Text("Simpan Password")
+                                            }
+                                        }
+                                    },
+                                    dismissButton = {
+                                        TextButton(
+                                            enabled = !uiState.isSaving,
+                                            onClick = {
+                                                selectedUserForReset = null
+                                            }
+                                        ) {
+                                            Text("Batal")
+                                        }
+                                    }
+                                )
                             }
                         }
                     }
