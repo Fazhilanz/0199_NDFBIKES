@@ -37,6 +37,12 @@ fun AddProductScreen(
     val uiState by productViewModel.uiState.collectAsState()
     val categoryState by categoryViewModel.uiState.collectAsState()
 
+    LaunchedEffect(uiState.successMessage) {
+        if (uiState.successMessage != null) {
+            onBack()
+        }
+    }
+
     LaunchedEffect(Unit) {
         categoryViewModel.loadCategories()
     }
@@ -198,6 +204,7 @@ fun AddProductScreen(
     }
 }
 
+
 class ThousandSeparatorTransformation : VisualTransformation {
 
     override fun filter(text: AnnotatedString): TransformedText {
@@ -209,25 +216,27 @@ class ThousandSeparatorTransformation : VisualTransformation {
             .joinToString(".")
             .reversed()
 
-        val firstGroupSize = original.length % 3
-            .let { if (it == 0) 3 else it }
-
-        val separatorPositions = if (original.length <= 3) {
-            emptyList()
-        } else {
-            (firstGroupSize until original.length step 3).toList()
-        }
-
         val offsetMapping = object : OffsetMapping {
 
             override fun originalToTransformed(offset: Int): Int {
-                val separators = separatorPositions.count { it <= offset }
-                return offset + separators
+                val safeOffset = offset.coerceIn(0, original.length)
+
+                val separators = if (safeOffset == 0) {
+                    0
+                } else {
+                    (safeOffset - 1) / 3
+                }
+
+                return (safeOffset + separators).coerceAtMost(formatted.length)
             }
 
             override fun transformedToOriginal(offset: Int): Int {
                 val safeOffset = offset.coerceIn(0, formatted.length)
-                return formatted.take(safeOffset).count { it.isDigit() }
+
+                return formatted
+                    .take(safeOffset)
+                    .count { it.isDigit() }
+                    .coerceAtMost(original.length)
             }
         }
 
