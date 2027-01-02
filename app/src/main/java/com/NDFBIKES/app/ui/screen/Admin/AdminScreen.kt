@@ -1,4 +1,3 @@
-
 package com.ndfbikes.app.ui.screen
 
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +31,7 @@ import com.ndfbikes.app.ui.screen.Admin.Category.CategoryScreen
 import com.ndfbikes.app.ui.screen.Admin.User.UserScreen
 import com.ndfbikes.app.ui.viewmodel.ProductViewModel
 import com.ndfbikes.app.ui.viewmodel.CategoryViewModel
+import com.ndfbikes.app.ui.screen.Admin.Cashier.CashierScreen
 
 @Composable
 fun AdminScreen() {
@@ -83,6 +83,16 @@ fun AdminScreen() {
     ) { paddingValues ->
 
         when (selectedMenu) {
+            "Kasir" -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                ) {
+                    CashierScreen()
+                }
+            }
+
             "Produk" -> {
                 ProductScreen()
             }
@@ -94,6 +104,7 @@ fun AdminScreen() {
             "Pengguna" -> {
                 UserScreen()
             }
+
 
             else -> {
                 Column(
