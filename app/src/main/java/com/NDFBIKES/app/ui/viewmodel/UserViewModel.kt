@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import com.ndfbikes.app.data.model.UserUpdateRequest
 
 class UserViewModel : ViewModel() {
 
@@ -34,6 +35,36 @@ class UserViewModel : ViewModel() {
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
                         errorMessage = error.message ?: "Gagal mengambil data pengguna."
+                    )
+                }
+        }
+    }
+
+    fun updateUser(
+        request: UserUpdateRequest
+    ) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(
+                isSaving = true,
+                errorMessage = null,
+                successMessage = null
+            )
+
+            repository.updateUser(request)
+                .onSuccess {
+                    val result = repository.getUsers()
+
+                    _uiState.value = _uiState.value.copy(
+                        users = result.getOrDefault(_uiState.value.users),
+                        isSaving = false,
+                        successMessage = "Data pengguna berhasil diperbarui.",
+                        errorMessage = result.exceptionOrNull()?.message
+                    )
+                }
+                .onFailure { error ->
+                    _uiState.value = _uiState.value.copy(
+                        isSaving = false,
+                        errorMessage = error.message ?: "Gagal memperbarui pengguna."
                     )
                 }
         }
