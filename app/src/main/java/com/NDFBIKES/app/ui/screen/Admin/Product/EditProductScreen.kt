@@ -57,6 +57,14 @@ fun EditProductScreen(
     val uiState by productViewModel.uiState.collectAsState()
     val categoryState by categoryViewModel.uiState.collectAsState()
 
+    var saveRequested by remember { mutableStateOf(false) }
+
+    LaunchedEffect(uiState.successMessage, saveRequested) {
+        if (saveRequested && uiState.successMessage != null) {
+            onBack()
+        }
+    }
+
     LaunchedEffect(Unit) {
         categoryViewModel.loadCategories()
     }
@@ -192,6 +200,7 @@ fun EditProductScreen(
 
         Button(
             onClick = {
+                saveRequested = true
                 val updatedProduct = ProductInsertModel(
                     nama = nama.trim(),
                     category_id = selectedCategoryId,
