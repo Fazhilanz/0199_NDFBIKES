@@ -174,14 +174,21 @@ class CashierViewModel : ViewModel() {
     fun checkout() {
         val state = _uiState.value
 
-        if (state.cartItems.isEmpty()) {
-            _uiState.update {
-                it.copy(errorMessage = "Keranjang masih kosong")
-            }
-            return
-        }
+        if (state.cartItems.isEmpty() || state.isProcessing) return
 
-        if (state.isProcessing) return
+        if (state.paymentMethod == "tunai") {
+            val received = state.cashReceived.toLongOrNull() ?: 0L
+
+            if (received < state.total) {
+                _uiState.update {
+                    it.copy(
+                        showConfirmation = false,
+                        errorMessage = "Uang pembayaran masih kurang"
+                    )
+                }
+                return
+            }
+        }
 
         val request = TransactionRequest(
             metode = state.paymentMethod,
@@ -197,6 +204,7 @@ class CashierViewModel : ViewModel() {
             _uiState.update {
                 it.copy(
                     isProcessing = true,
+                    showConfirmation = false,
                     errorMessage = null,
                     successMessage = null
                 )
@@ -207,11 +215,11 @@ class CashierViewModel : ViewModel() {
                     _uiState.update {
                         it.copy(
                             cartItems = emptyList(),
+                            cashReceived = "",
                             isProcessing = false,
                             successMessage = "Transaksi berhasil disimpan. ID: $transactionId"
                         )
                     }
-
                     loadProducts()
                 }
                 .onFailure { error ->
@@ -223,6 +231,56 @@ class CashierViewModel : ViewModel() {
                         )
                     }
                 }
+        }
+    }
+
+    //input uang di terima
+
+    fun updateCashReceived(amount: String) {
+        if (amount.isNotEmpty() && amount.any { !it.isDigit() }) return
+
+        _uiState.update {
+            it.copy(
+                cashReceived = amount,
+                errorMessage = null
+            )
+        }
+    }
+
+    //dialog konfirmasi
+
+    fun showCheckoutConfirmation() {
+        val state = _uiState.value
+
+        if (state.cartItems.isEmpty()) {
+            _uiState.update {
+                it.copy(errorMessage = "Keranjang masih kosong")
+            }
+            return
+        }
+
+        if (state.paymentMethod == "tunai") {
+            val received = state.cashReceived.toLongOrNull() ?: 0L
+
+            if (received < state.total) {
+                _uiState.update {
+                    it.copy(errorMessage = "Uang pembayaran masih kurang")
+                }
+                return
+            }
+        }
+
+        _uiState.update {
+            it.copy(
+                showConfirmation = true,
+                errorMessage = null
+            )
+        }
+    }
+
+    fun dismissCheckoutConfirmation() {
+        _uiState.update {
+            it.copy(showConfirmation = false)
         }
     }
 }
