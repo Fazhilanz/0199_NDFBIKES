@@ -17,6 +17,8 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,10 +26,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ndfbikes.app.ui.screen.Admin.Product.ProductScreen
-import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.runtime.collectAsState
+import com.ndfbikes.app.ui.screen.Admin.Product.ProductScreen
+import com.ndfbikes.app.ui.screen.Admin.Category.CategoryScreen
+import com.ndfbikes.app.ui.screen.Admin.User.UserScreen
 import com.ndfbikes.app.ui.viewmodel.ProductViewModel
 import com.ndfbikes.app.ui.viewmodel.CategoryViewModel
 
@@ -39,8 +41,6 @@ fun AdminScreen() {
 
     val productState by productViewModel.uiState.collectAsState()
     val categoryState by categoryViewModel.uiState.collectAsState()
-
-
 
     val menuItems = listOf(
         "Kasir",
@@ -82,66 +82,75 @@ fun AdminScreen() {
         }
     ) { paddingValues ->
 
-        if (selectedMenu == "Produk") {
+        when (selectedMenu) {
+            "Produk" -> {
+                ProductScreen()
+            }
 
-            ProductScreen()
+            "Kategori" -> {
+                CategoryScreen()
+            }
 
-        } else {
+            "Pengguna" -> {
+                UserScreen()
+            }
 
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .verticalScroll(rememberScrollState())
-                    .padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
+            else -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                        .verticalScroll(rememberScrollState())
+                        .padding(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
 
-                Text(
-                    text = "NDFBIKES",
-                    fontSize = 28.sp
-                )
+                    Text(
+                        text = "NDFBIKES",
+                        fontSize = 28.sp
+                    )
 
-                Text(
-                    text = "Selamat Datang, Admin!",
-                    fontSize = 22.sp
-                )
+                    Text(
+                        text = "Selamat Datang, Admin!",
+                        fontSize = 22.sp
+                    )
 
-                Text(
-                    text = "Kelola toko sepeda Anda dengan mudah."
-                )
+                    Text(
+                        text = "Kelola toko sepeda Anda dengan mudah."
+                    )
 
-                Text(
-                    text = "Dashboard Admin"
-                )
+                    Text(
+                        text = "Dashboard Admin"
+                    )
 
-                SummaryCard(
-                    title = "Total Produk",
-                    value = if (productState.isLoading) {
-                        "..."
-                    } else {
-                        productState.products.size.toString()
-                    }
-                )
+                    SummaryCard(
+                        title = "Total Produk",
+                        value = if (productState.isLoading) {
+                            "..."
+                        } else {
+                            productState.products.size.toString()
+                        }
+                    )
 
-                SummaryCard(
-                    title = "Total Kategori",
-                    value = if (categoryState.isLoading) {
-                        "..."
-                    } else {
-                        categoryState.categories.size.toString()
-                    }
-                )
+                    SummaryCard(
+                        title = "Total Kategori",
+                        value = if (categoryState.isLoading) {
+                            "..."
+                        } else {
+                            categoryState.categories.size.toString()
+                        }
+                    )
 
-                SummaryCard(
-                    title = "Total Transaksi",
-                    value = "0"
-                )
+                    SummaryCard(
+                        title = "Total Transaksi",
+                        value = "0"
+                    )
 
-                SummaryCard(
-                    title = "Total Pengguna",
-                    value = "0"
-                )
+                    SummaryCard(
+                        title = "Total Pengguna",
+                        value = "0"
+                    )
+                }
             }
         }
     }
@@ -167,9 +176,7 @@ fun SummaryCard(
                 .padding(16.dp),
             verticalArrangement = Arrangement.Center
         ) {
-            Text(
-                text = title
-            )
+            Text(text = title)
 
             Text(
                 text = value,
