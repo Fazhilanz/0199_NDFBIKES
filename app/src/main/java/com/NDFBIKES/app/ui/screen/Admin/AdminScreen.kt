@@ -25,9 +25,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ndfbikes.app.ui.screen.Admin.Product.ProductScreen
+import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.runtime.collectAsState
+import com.ndfbikes.app.ui.viewmodel.ProductViewModel
+import com.ndfbikes.app.ui.viewmodel.CategoryViewModel
 
 @Composable
 fun AdminScreen() {
+
+    val productViewModel: ProductViewModel = viewModel()
+    val categoryViewModel: CategoryViewModel = viewModel()
+
+    val productState by productViewModel.uiState.collectAsState()
+    val categoryState by categoryViewModel.uiState.collectAsState()
+
+    LaunchedEffect(Unit) {
+        productViewModel.loadProducts()
+        categoryViewModel.loadCategories()
+    }
 
     val menuItems = listOf(
         "Kasir",
@@ -97,12 +113,20 @@ fun AdminScreen() {
 
                 SummaryCard(
                     title = "Total Produk",
-                    value = "0"
+                    value = if (productState.isLoading) {
+                        "..."
+                    } else {
+                        productState.products.size.toString()
+                    }
                 )
 
                 SummaryCard(
                     title = "Total Kategori",
-                    value = "0"
+                    value = if (categoryState.isLoading) {
+                        "..."
+                    } else {
+                        categoryState.categories.size.toString()
+                    }
                 )
 
                 SummaryCard(
